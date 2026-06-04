@@ -108,11 +108,9 @@ void loop() {
         targetL = line.substring(2, spaceIdx).toInt();
         targetR = line.substring(spaceIdx + 1).toInt();
 
-        // Hard constraint: wheels must never spin in opposite directions.
-        // If Python already enforces this, these lines are no-ops.
-        // Belt-and-suspenders: enforce at firmware level too.
-        if (targetL > 0 && targetR < 0) targetR = 0;
-        else if (targetL < 0 && targetR > 0) targetL = 0;
+        // Tank turns enabled: wheels can counter-rotate for pure rotation.
+        // Signed hall-sensor ticks correctly capture reverse motion, so odometry
+        // remains accurate during tank turns (v=0, omega≠0, delta_x=0, delta_y=0).
 
         // Update direction flags immediately on command arrival — closes the
         // 20 ms ramp race window where ISR ticks could fire with the wrong sign.
